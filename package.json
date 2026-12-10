@@ -1,0 +1,19 @@
+{
+  "name": "design-spec-oss",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build:compiler && npm run build:cli",
+    "build:compiler": "npm run build --workspace @design-spec/compiler",
+    "publish:compiler": "npm publish --workspace @design-spec/compiler",
+    "build:cli": "npm run build --workspace @design-spec/cli",
+    "publish:cli": "npm publish --workspace @design-spec/cli",
+    "type-check": "npm run type-check --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

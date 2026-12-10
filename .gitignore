@@ -1,0 +1,14 @@
+DESIGN.md
+node_modules
+dist
+coverage
+.vite
+*.local
+.DS_Store
+
+# Stakpak session files
+.stakpak/session*
+
+# Playwright
+test-results/
+playwright-report/

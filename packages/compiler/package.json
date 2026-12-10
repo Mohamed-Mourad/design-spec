@@ -1,0 +1,65 @@
+{
+  "name": "@design-spec/compiler",
+  "version": "0.7.0",
+  "description": "Pure, side-effect-free schema->code token compilers + detect/fix + MCP semantic routing. Shared by the web app, CLI, CI Drift-Janitor, and (as a published artifact) the closed-source Figma plugin.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohamed-Mourad/design-spec.git",
+    "directory": "packages/compiler"
+  },
+  "homepage": "https://github.com/Mohamed-Mourad/design-spec/tree/main/packages/compiler#readme",
+  "bugs": {
+    "url": "https://github.com/Mohamed-Mourad/design-spec/issues"
+  },
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "compiler",
+    "tailwind",
+    "css-variables",
+    "flutter",
+    "mcp"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/write.d.ts",
+      "import": "./dist/write.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map",
+    "!dist/**/__fixtures__",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.4",
+    "fast-check": "^4.8.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
