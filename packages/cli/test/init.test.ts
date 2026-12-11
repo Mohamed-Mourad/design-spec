@@ -99,7 +99,7 @@ describe('design-spec init', () => {
 
     const onDisk = await readFile(join(dir, 'design-spec.schema.json'), 'utf8')
     const schema = JSON.parse(onDisk)
-    expect(Object.keys(schema.componentBlueprints)).toHaveLength(20)
+    expect(Object.keys(schema.componentBlueprints)).toHaveLength(28)
     expect(schema.colors).toEqual(defaultSchema.colors)
 
     // A fresh workspace is `defaultSchema`; its ZIP is the schema (2-space,
@@ -107,7 +107,7 @@ describe('design-spec init', () => {
     const workspace = { ...defaultSchema, name: schema.name, description: schema.description }
     expect(onDisk).toBe(JSON.stringify(workspace, null, 2) + '\n')
     const outputs = compileAll(workspace)
-    expect(outputs.filter((f) => f.filename.startsWith('components/react-tailwind/'))).toHaveLength(20)
+    expect(outputs.filter((f) => f.filename.startsWith('components/react-tailwind/'))).toHaveLength(28)
     for (const f of outputs) expect(await readFile(join(dir, f.filename), 'utf8'), f.filename).toBe(f.content)
   })
 })

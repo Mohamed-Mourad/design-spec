@@ -8,7 +8,25 @@ import { tier1Blueprints } from './blueprints/tier1.js'
 import { tier2Blueprints } from './blueprints/tier2.js'
 import { getPath, refPath } from './tokenResolver.js'
 
-const TIER1 = ['Button', 'Input', 'Card', 'Badge', 'Alert', 'Checkbox', 'Tooltip', 'Dropdown', 'Radio']
+const TIER1 = [
+  'Button',
+  'Input',
+  'Card',
+  'Badge',
+  'Alert',
+  'Checkbox',
+  'Tooltip',
+  'Dropdown',
+  'Radio',
+  'Textarea',
+  'Toggle',
+  'Avatar',
+  'Spinner',
+  'Skeleton',
+  'Toast',
+  'Modal',
+  'Divider',
+]
 const TIER2 = ['Navbar', 'Sidebar', 'Tabs', 'Breadcrumbs', 'Pagination', 'Accordion', 'Progress', 'EmptyState', 'ErrorState', 'Table', 'Drawer']
 
 /** Every `{group.token}` ref under `v` that does not resolve in the default itself. */
@@ -23,7 +41,7 @@ function danglingRefs(v: unknown, at: string, out: string[] = []): string[] {
 }
 
 describe('defaultSchema', () => {
-  it('loads Tier 1 then Tier 2 — twenty blueprints, one Navbar and one Sidebar', () => {
+  it('loads Tier 1 (17) then Tier 2 (11) — twenty-eight blueprints, one Navbar and one Sidebar', () => {
     const keys = Object.keys(defaultSchema.componentBlueprints)
     expect(keys).toEqual([...TIER1, ...TIER2])
     expect(Object.keys(tier1Blueprints)).toEqual(TIER1)

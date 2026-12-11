@@ -103,6 +103,16 @@ describe('get_component_tokens — Tier 2 names and aliases', () => {
     ['404', 'ErrorState'],
     ['tab', 'Tabs'],
     ['collapse', 'Accordion'],
+    ['Switch', 'Toggle'],
+    ['toggle-switch', 'Toggle'],
+    ['Loader', 'Spinner'],
+    ['loading spinner', 'Spinner'],
+    ['Snackbar', 'Toast'],
+    ['Dialog', 'Modal'],
+    ['confirm dialog', 'Modal'],
+    ['separator', 'Divider'],
+    ['hr', 'Divider'],
+    ['shimmer', 'Skeleton'],
   ])('%s → %s, exact (no note)', (query, component) => {
     const slice = get_component_tokens(defaultSchema, query)!
     expect(slice.component).toBe(component)

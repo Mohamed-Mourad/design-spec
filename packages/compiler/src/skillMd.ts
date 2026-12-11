@@ -104,6 +104,10 @@ function blueprintSection(schema: DesignSystemSchema): string {
         return `  - \`${name}\`: ${t}${req}${def.description ? ` — ${def.description}` : ''}`
       })
       .join('\n')
+    const examples =
+      bp.examples.length > 0
+        ? `- Examples:\n${bp.examples.map((ex) => `  - ${ex.label}: \`${JSON.stringify(ex.props)}\``).join('\n')}`
+        : ''
     const responsive = responsiveSnippet(schema, bp)
     return [
       `#### ${bp.name}`,
@@ -111,6 +115,7 @@ function blueprintSection(schema: DesignSystemSchema): string {
       `- Anatomy: ${bp.anatomy.join(' › ')}`,
       `- Variants: ${bp.variants.join(', ') || '—'} · Sizes: ${bp.sizes.join(', ') || '—'} · States: ${bp.states.join(', ') || '—'}`,
       props ? `- Props:\n${props}` : '',
+      examples,
       responsive,
     ]
       .filter((l) => l !== '')
