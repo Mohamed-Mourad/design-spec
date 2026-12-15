@@ -250,7 +250,7 @@ describe('serve token telemetry (built binary)', () => {
     const { client, stderr } = await session({ DESIGN_SPEC_API_KEY: KEY, DESIGN_SPEC_TELEMETRY: '1' })
     // The client parsing every frame is the proof stdout carried only protocol.
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(3)
+    expect(tools).toHaveLength(7)
     const result = await client.callTool({ name: 'get_component_tokens', arguments: { component: 'Button' } })
     expect(text(result)).toContain('"component": "Button"')
 

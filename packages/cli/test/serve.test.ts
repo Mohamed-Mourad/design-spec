@@ -19,11 +19,19 @@ function text(result: unknown): string {
 }
 
 describe('serve (MCP)', () => {
-  it('registers the three semantic-routing tools', async () => {
+  it('registers all seven semantic-routing MCP tools', async () => {
     const { client, server } = await connectedClient()
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name).sort()
-    expect(names).toEqual(['get_component_tokens', 'get_layout_system', 'get_semantic_colors'])
+    expect(names).toEqual([
+      'get_component_diff',
+      'get_component_impact',
+      'get_component_tokens',
+      'get_icon_inventory',
+      'get_layout_system',
+      'get_pending_figma_changes',
+      'get_semantic_colors',
+    ])
     await server.close()
   })
 

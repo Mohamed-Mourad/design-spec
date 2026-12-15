@@ -28,11 +28,18 @@ import { disablePlan } from '../plan.js'
 import * as ui from '../ui.js'
 import { clientId, createMcpTaskReporter, type McpTaskReporter } from '../mcpTaskTelemetry.js'
 import {
+  applyComponentDelta,
+  computeCrossSurfaceImpact,
+  get_component_diff,
+  get_component_impact,
   get_component_tokens,
+  get_icon_inventory,
   get_layout_system,
   get_semantic_colors,
+  scanIcons,
   type DesignSystemSchema,
 } from '@design-spec/compiler'
+import { collectProjectSourceFiles, readExplicitCodeMap, readSnapshotLockfile } from '../sourceFiles.js'
 
 function jsonContent(value: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }] }
@@ -44,7 +51,11 @@ function jsonContent(value: unknown) {
  *
  * `reporter` is the opt-in token telemetry; without one nothing is reported.
  */
-export function buildMcpServer(getSchema: () => DesignSystemSchema, reporter: McpTaskReporter | null = null): McpServer {
+export function buildMcpServer(
+  getSchema: () => DesignSystemSchema,
+  reporter: McpTaskReporter | null = null,
+  projectRoot?: string,
+): McpServer {
   const server = new McpServer({ name: 'design-spec', version: '0.1.0' })
 
   /** Answer with `value`, and report the call's size when telemetry is on. */
@@ -86,6 +97,82 @@ export function buildMcpServer(getSchema: () => DesignSystemSchema, reporter: Mc
     'get_semantic_colors',
     { description: 'Semantic color roles (excludes raw palette scale steps).', inputSchema: {} },
     (args) => answer(args, get_semantic_colors(getSchema())),
+  )
+
+  server.registerTool(
+    'get_icon_inventory',
+    {
+      description: 'Compact inventory of every icon used across the project (names, libraries, counts, consistency issues).',
+      inputSchema: {},
+    },
+    async (args) => {
+      const root = projectRoot ?? process.cwd()
+      const schema = getSchema()
+      const files = await collectProjectSourceFiles(root, schema)
+      return answer(args, get_icon_inventory(scanIcons(files, schema)))
+    },
+  )
+
+  server.registerTool(
+    'get_pending_figma_changes',
+    {
+      description: 'Summary of pending Figma component change reports cached locally via `design-spec figma-sync`.',
+      inputSchema: {},
+    },
+    async (args) => {
+      const root = projectRoot ?? process.cwd()
+      const lock = await readSnapshotLockfile(root)
+      const reports = lock?.pendingReports ?? []
+      return answer(args, {
+        count: reports.length,
+        components: reports.map((r) => ({
+          component: r.blueprintName,
+          figmaName: r.figmaName,
+          highestTier: r.highestTier,
+          breaking: r.breaking,
+          counts: r.counts,
+        })),
+      })
+    },
+  )
+
+  server.registerTool(
+    'get_component_diff',
+    {
+      description: 'Surgical Tier A/B/C Figma diff for a single component without dumping raw Figma JSON.',
+      inputSchema: { component: z.string().describe('Component blueprint name, e.g. "Button"') },
+    },
+    async (args) => {
+      const root = projectRoot ?? process.cwd()
+      const lock = await readSnapshotLockfile(root)
+      const slice = get_component_diff(lock?.pendingReports ?? [], args.component)
+      if (!slice) return { content: [{ type: 'text', text: `No pending Figma diff for: ${args.component}` }], isError: true }
+      return answer(args, slice, slice.component)
+    },
+  )
+
+  server.registerTool(
+    'get_component_impact',
+    {
+      description: 'Cross-surface code impact (generated files, bound definitions, and breaking call sites) for one component.',
+      inputSchema: { component: z.string().describe('Component blueprint name, e.g. "Button"') },
+    },
+    async (args) => {
+      const root = projectRoot ?? process.cwd()
+      const schema = getSchema()
+      const lock = await readSnapshotLockfile(root)
+      const reports = lock?.pendingReports ?? []
+      let nextSchema = schema
+      for (const r of reports) {
+        if (r.changed) nextSchema = applyComponentDelta(nextSchema, r)
+      }
+      const files = await collectProjectSourceFiles(root, schema)
+      const explicit = await readExplicitCodeMap(root)
+      const impact = computeCrossSurfaceImpact(schema, nextSchema, reports, files, explicit)
+      const slice = get_component_impact(impact, args.component)
+      if (!slice) return { content: [{ type: 'text', text: `No impact data for: ${args.component}` }], isError: true }
+      return answer(args, slice, slice.component)
+    },
   )
 
   return server
@@ -153,7 +240,7 @@ export function registerServe(program: Command): void {
             .catch((e) => process.stderr.write(`design-spec: reload skipped (${(e as Error).message})\n`))
         })
 
-        const server = buildMcpServer(() => current, await createMcpTaskReporter())
+        const server = buildMcpServer(() => current, await createMcpTaskReporter(), cwd)
         const transport = new StdioServerTransport()
         await server.connect(transport)
         // The TTY splash already says "ready"; only log for non-TTY MCP clients.

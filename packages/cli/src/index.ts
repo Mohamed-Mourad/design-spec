@@ -21,6 +21,10 @@ import { registerHook } from './commands/hook.js'
 import { registerServe } from './commands/serve.js'
 import { registerSync } from './commands/sync.js'
 import { registerPush } from './commands/push.js'
+import { registerIcons } from './commands/icons.js'
+import { registerMap } from './commands/map.js'
+import { registerImpact } from './commands/impact.js'
+import { registerFigmaSync } from './commands/figmaSync.js'
 
 const require = createRequire(import.meta.url)
 const pkg = require('../package.json') as { name: string; version: string }
@@ -63,6 +67,10 @@ export function buildProgram(): Command {
   registerServe(program)
   registerSync(program)
   registerPush(program)
+  registerIcons(program)
+  registerMap(program)
+  registerImpact(program)
+  registerFigmaSync(program)
 
   // `design-spec` with no args: a launch splash in an interactive TTY, plain
   // help when piped / --json / --quiet / CI (so scripts get clean output).
