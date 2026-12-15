@@ -110,6 +110,34 @@ export interface ComponentExample {
   }
 }
 
+export interface ComponentCodeRef {
+  stack: FrameworkStack
+  /** Repo-relative path (or `repo:path` for multi-repo workspaces). */
+  path: string
+  /** Exported component symbol, e.g. `Button` or `DsButton`. */
+  symbol?: string
+}
+
+export interface FigmaComponentBinding {
+  fileKey: string
+  /** Figma ComponentSetNode or ComponentNode id, e.g. `123:456`. */
+  nodeId: string
+  /** Stable published library component key when available. */
+  componentKey?: string
+  /** Last observed Figma layer/component name (informational only). */
+  name: string
+  /** Explicit Figma property name -> blueprint prop name overrides. */
+  propMap?: Record<string, string>
+  /** Explicit Figma child layer name/id -> blueprint anatomy slot overrides. */
+  slotMap?: Record<string, string>
+  /** Explicit bound code definitions across stacks. */
+  codeRefs?: ComponentCodeRef[]
+  /** Canonical SHA-256 of the last synced FigmaComponentSnapshot. */
+  snapshotHash?: string
+  /** ISO-8601 timestamp of the last component sync. */
+  lastSyncedAt?: string
+}
+
 export interface ComponentBlueprint {
   name: string
   description: string
@@ -130,6 +158,8 @@ export interface ComponentBlueprint {
     donts: string[]
   }
   responsive?: Record<string, ResponsiveBreakpoint>
+  /** Optional rename-proof Figma Component binding and last synced fingerprint. */
+  figma?: FigmaComponentBinding
 }
 
 // ── Settings layers ──────────────────────────────────────────────────────────

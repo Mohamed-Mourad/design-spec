@@ -8,6 +8,9 @@
 import type { DesignSystemSchema, ComponentTokenGroup, NestedRadiusToken } from '../types/schema.js'
 import { refPath, resolveValue } from '../tokenResolver.js'
 import { resolveAllNestedRadii, resolveNestedRadius } from '../nestedRadius.js'
+import type { IconInventory } from '../icons/types.js'
+import type { ComponentChangeReport } from '../figma/diff.js'
+import type { CrossSurfaceImpactReport } from '../figma/impact.js'
 
 /** Resolve every `{ref}` value in a component token group to its concrete value. */
 function resolveGroup(schema: DesignSystemSchema, group: ComponentTokenGroup): Record<string, unknown> {
@@ -115,7 +118,7 @@ const COMPONENT_ALIASES: Record<string, string> = {
   banner: 'Alert',
 }
 
-function resolveComponentKey(
+export function resolveComponentKey(
   keys: string[],
   name: string,
 ): { key: string; fuzzy: boolean } | null {
@@ -228,4 +231,100 @@ export function get_semantic_colors(schema: DesignSystemSchema): Record<string, 
     out[name] = hex
   }
   return out
+}
+
+export interface CompactIconInventorySlice {
+  targetLibrary: string
+  totalUsages: number
+  uniqueIcons: number
+  libraries: Record<string, number>
+  icons: Array<{
+    name: string
+    canonicalName: string
+    library: string
+    count: number
+    files: string[]
+    sizes: string[]
+    strokeWidths: string[]
+  }>
+  issues: IconInventory['issues']
+}
+
+/**
+ * Compact MCP slice for the project's icon inventory (~300 tokens for 40 icons
+ * instead of reading dozens of full screen files).
+ */
+export function get_icon_inventory(inventory: IconInventory): CompactIconInventorySlice {
+  return {
+    targetLibrary: inventory.targetLibrary,
+    totalUsages: inventory.totalUsages,
+    uniqueIcons: inventory.uniqueIcons,
+    libraries: { ...inventory.libraries },
+    icons: inventory.entries.map((e) => ({
+      name: e.name,
+      canonicalName: e.canonicalName,
+      library: e.library,
+      count: e.count,
+      files: e.files,
+      sizes: e.sizes,
+      strokeWidths: e.strokeWidths,
+    })),
+    issues: inventory.issues,
+  }
+}
+
+export interface ComponentDiffSlice {
+  component: string
+  figmaName: string
+  changed: boolean
+  highestTier: ComponentChangeReport['highestTier']
+  breaking: boolean
+  counts: ComponentChangeReport['counts']
+  changes: ComponentChangeReport['changes']
+}
+
+/** Surgical MCP slice for a single Figma component diff — never dumps full Figma JSON. */
+export function get_component_diff(
+  reports: ComponentChangeReport[],
+  name: string,
+): ComponentDiffSlice | null {
+  const keys = reports.map((r) => r.blueprintName)
+  const match = resolveComponentKey(keys, name)
+  if (!match) return null
+  const r = reports.find((item) => item.blueprintName === match.key)
+  if (!r) return null
+  return {
+    component: r.blueprintName,
+    figmaName: r.figmaName,
+    changed: r.changed,
+    highestTier: r.highestTier,
+    breaking: r.breaking,
+    counts: r.counts,
+    changes: r.changes,
+  }
+}
+
+export interface ComponentImpactSlice {
+  component: string
+  breaking: boolean
+  items: CrossSurfaceImpactReport['items']
+  usages: CrossSurfaceImpactReport['usages'][string]
+}
+
+/** Surgical MCP slice for one component's cross-surface code impact & call sites. */
+export function get_component_impact(
+  impact: CrossSurfaceImpactReport,
+  name: string,
+): ComponentImpactSlice | null {
+  const keys = [...new Set([...impact.changedComponents, ...impact.transitivelyImpactedComponents, ...Object.keys(impact.usages)])]
+  const match = resolveComponentKey(keys, name)
+  if (!match) return null
+  const items = impact.items.filter((i) => i.component === match.key)
+  const usages = impact.usages[match.key] ?? []
+  return {
+    component: match.key,
+    breaking: items.some((i) => i.breaking) || usages.some((u) => u.breaking),
+    items,
+    usages,
+  }
 }

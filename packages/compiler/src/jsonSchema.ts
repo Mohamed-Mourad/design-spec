@@ -273,6 +273,34 @@ export const designSpecJsonSchema = {
       },
     },
 
+    componentCodeRef: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['stack', 'path'],
+      properties: {
+        stack: { enum: ['react-tailwind', 'react-css', 'vue-tailwind', 'vue-css', 'flutter'] },
+        path: { type: 'string' },
+        symbol: { type: 'string' },
+      },
+    },
+
+    figmaComponentBinding: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['fileKey', 'nodeId', 'name'],
+      properties: {
+        fileKey: { type: 'string' },
+        nodeId: { type: 'string' },
+        componentKey: { type: 'string' },
+        name: { type: 'string' },
+        propMap: { type: 'object', additionalProperties: { type: 'string' } },
+        slotMap: { type: 'object', additionalProperties: { type: 'string' } },
+        codeRefs: { type: 'array', items: { $ref: '#/$defs/componentCodeRef' } },
+        snapshotHash: { type: 'string' },
+        lastSyncedAt: { type: 'string' },
+      },
+    },
+
     componentBlueprint: {
       type: 'object',
       additionalProperties: false,
@@ -303,6 +331,7 @@ export const designSpecJsonSchema = {
           },
         },
         responsive: { type: 'object', additionalProperties: { $ref: '#/$defs/responsiveBreakpoint' } },
+        figma: { $ref: '#/$defs/figmaComponentBinding' },
       },
     },
 

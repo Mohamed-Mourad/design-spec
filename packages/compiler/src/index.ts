@@ -131,11 +131,75 @@ export type {
 
 // MCP semantic routing resolvers
 export {
+  resolveComponentKey,
   get_component_tokens,
   get_layout_system,
   get_semantic_colors,
+  get_icon_inventory,
+  get_component_diff,
+  get_component_impact,
 } from './mcp/route.js'
-export type { ComponentTokensSlice, LayoutSystemSlice } from './mcp/route.js'
+export type {
+  ComponentTokensSlice,
+  LayoutSystemSlice,
+  CompactIconInventorySlice,
+  ComponentDiffSlice,
+  ComponentImpactSlice,
+} from './mcp/route.js'
+
+// Static icon inventory & deterministic replacer (17.0)
+export {
+  scanIcons,
+  classifyIconPackage,
+  canonicalIconName,
+  planIconReplacements,
+  applyIconReplacements,
+} from './icons/index.js'
+export type {
+  IconLibrary,
+  IconSourceFile,
+  IconUsage,
+  IconInventoryEntry,
+  IconConsistencyIssueKind,
+  IconConsistencyIssue,
+  IconInventory,
+  IconSwapRule,
+  IconFilePatch,
+  IconReplacementPlan,
+} from './icons/index.js'
+
+// Deterministic Figma Component IR, 3-tier diff & cross-surface impact engine (17.1)
+export {
+  sha256Hex,
+  canonicalStringify,
+  canonicalVariantKey,
+  normalizeComponentSnapshot,
+  hashComponentSnapshot,
+  diffFigmaComponent,
+  applyComponentDelta,
+  discoverCodeRefs,
+  findComponentUsages,
+  computeCrossSurfaceImpact,
+  formatImpactMarkdown,
+} from './figma/index.js'
+export type {
+  FigmaPropertyType,
+  FigmaPropertyDef,
+  FigmaBindingState,
+  FigmaStyleValue,
+  FigmaLayoutSpec,
+  FigmaVariantStyles,
+  FigmaAnatomyNode,
+  FigmaComponentSnapshot,
+  ChangeTier,
+  ComponentChangeKind,
+  ComponentFieldChange,
+  ComponentChangeReport,
+  CodeSurfaceFile,
+  ComponentUsageSite,
+  SurfaceImpactItem,
+  CrossSurfaceImpactReport,
+} from './figma/index.js'
 
 // Node-only I/O helpers (atomicWrite) live behind the './node' subpath so the
 // browser entry stays free of `node:fs`. CLI/janitor import them from
